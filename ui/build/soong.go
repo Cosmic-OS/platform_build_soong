@@ -340,6 +340,13 @@ func (pb PrimaryBuilderFactory) primaryBuilderInvocation(config Config) bootstra
 		invocationEnv["GODEBUG"] = "asyncpreemptoff=1"
 	}
 
+	// Let machines with little memory limit the heap of soong_build.
+	for _, name := range []string{"GOGC", "GOMEMLIMIT"} {
+		if value := os.Getenv("SOONG_" + name); value != "" {
+			invocationEnv[name] = value
+		}
+	}
+
 	var allArgs []string
 	allArgs = append(allArgs, pb.specificArgs...)
 
